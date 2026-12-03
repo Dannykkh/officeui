@@ -1,0 +1,63 @@
+{
+  "app": "http://127.0.0.1:4807/",
+  "viewport": {
+    "width": 3200,
+    "height": 1800
+  },
+  "deviceScaleFactor": 1,
+  "prerollSec": 4,
+  "endSec": 31,
+  "note": "T=0은 녹화 시작(로비). 층 버튼 selector는 js/main.js renderButtons의 data-key이며 2026-10-21 Playwright로 존재를 확인했다. 엘리베이터 한 층 이동은 450+380ms(js/main.js goToFloor). 가상 시간으로 한 프레임씩 찍으므로 해상도와 무관하게 정확히 30fps다. 창을 3200×1800으로 열고 문서에 zoom 2를 걸어 1600×900 배치를 두 배 픽셀로 받는다(화면 전송 프레임은 CSS 픽셀 크기로만 나와 쓰지 않음).",
+  "steps": [
+    {
+      "id": "lobby",
+      "at": 0,
+      "action": "wait",
+      "expect": "1F 로비 · 실시간, 테스트 보조가 엘리베이터로 출근"
+    },
+    {
+      "id": "to-2f",
+      "at": 5.573,
+      "action": "click",
+      "selector": ".lift-btn[data-key=\"g:pay\"]",
+      "expect": "2F 결제 개편 · 코드 검색이 결과 보고 후 퇴근, 환불 테스트 땀"
+    },
+    {
+      "id": "to-3f",
+      "at": 11.146,
+      "action": "click",
+      "selector": ".lift-btn[data-key=\"g:docs\"]",
+      "expect": "3F 문서 정리 · README가 대표실로 질문하러 감, API 문서 졸음, 표 정리 결과 보고"
+    },
+    {
+      "id": "to-4f",
+      "at": 16.718,
+      "action": "click",
+      "selector": ".lift-btn[data-key=\"g:data\"]",
+      "expect": "4F 데이터 이관 · 이관 스크립트 막힘(땀 둘), 스키마 검토가 답을 받고 복귀"
+    },
+    {
+      "id": "to-5f",
+      "at": 22.291,
+      "action": "click",
+      "selector": ".lift-btn[data-key=\"ceo\"]",
+      "expect": "5F 대표실 · 질문 줄(쪼그림·땀), 환불 테스트 합류, 맨 앞 배포 점검이 대표실로"
+    },
+    {
+      "id": "night",
+      "at": 26.6,
+      "action": "wait",
+      "expect": "하루 마감 · 방마다 차례로 소등"
+    }
+  ],
+  "cssZoom": 2,
+  "fps": 30,
+  "beat": {
+    "track": "HoliznaCC0 - Old Age (CC0)",
+    "bpm": 86.13,
+    "beatSec": 0.6966,
+    "floorPeriodSec": 5.5728,
+    "musicOffsetSec": 5.767,
+    "note": "원곡 11.34초 드럼 진입이 첫 클릭(5.573초)에 오도록 원곡 5.767초부터 재생. 층 버튼은 2마디(8박)마다 첫 박에 누른다."
+  }
+}

@@ -1,0 +1,29 @@
+# 의존성
+node_modules/
+
+# TermSnap·오케스트레이터·Claude 로컬 설정 (이 PC 전용)
+.termsnap/
+.orchestrator/
+.claude/
+
+# Mnemo 기록·코드맵·문서 (로컬 전용, 저장소에 올리지 않음)
+.mnemo-root
+conversations/
+memory/
+MEMORY.md
+codemap/
+docs/
+
+# 실행 중 생산자가 쓰는 상태 파일
+state.json
+state.json.tmp*
+
+# 영상: 다시 만들 수 있는 대용량 산출물과 HyperFrames 작업 상태
+video/.hyperframes/
+video/assets/tour.mp4
+video/out/*.mp4
+
+# OS·편집기
+.DS_Store
+Thumbs.db
+*.log

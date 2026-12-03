@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "updatedAt": "2026-10-21T10:15:03+09:00",
+  "day": { "status": "open" },
+  "floors": [
+    { "id": "pay", "name": "결제 개편" },
+    { "id": "docs", "name": "문서 정리" }
+  ],
+  "sessions": [
+    { "id": "s1", "name": "결제 API", "floor": "pay", "parent": null, "status": "working", "since": "2026-10-21T10:03:00+09:00", "task": "환불 API 예외 처리" },
+    { "id": "s1-a", "name": "테스트 보조", "floor": "pay", "parent": "s1", "status": "working", "since": "2026-10-21T10:12:40+09:00", "task": "환불 경계값 테스트 작성" },
+    { "id": "s2", "name": "환불 테스트", "floor": "pay", "parent": null, "status": "stuck", "since": "2026-10-21T09:31:00+09:00", "task": "통합 테스트 실패 원인 찾기" },
+    { "id": "s3", "name": "README", "floor": "docs", "parent": null, "status": "idle", "since": "2026-10-21T10:09:00+09:00", "task": "설치 안내 다듬기" },
+    { "id": "s4", "name": "API 문서", "floor": "docs", "parent": null, "status": "done", "since": "2026-10-21T10:14:50+09:00", "task": "엔드포인트 표 갱신" }
+  ],
+  "questions": [
+    { "id": "q1", "session": "s3", "askedAt": "2026-10-21T10:09:00+09:00", "text": "README 설치 절차를 Windows 기준으로 바꿀까요?" }
+  ]
+}

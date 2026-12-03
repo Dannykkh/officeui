@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 사무실</title>
+<meta name="description" content="실행 중인 AI 세션을 층별 사무실의 직원으로 보여 주는 화면">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='10' height='14' rx='2' fill='%232a3450'/%3E%3Crect x='5' y='3' width='2' height='2' fill='%23ffb547'/%3E%3Crect x='9' y='3' width='2' height='2' fill='%23ffb547'/%3E%3Crect x='5' y='7' width='2' height='2' fill='%238fc4ff'/%3E%3Crect x='9' y='7' width='2' height='2' fill='%23ffb547'/%3E%3Crect x='7' y='11' width='2' height='4' fill='%23ffb547'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/office.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div class="app is-stale" id="app">
+  <header class="topbar">
+    <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span>AI 사무실</h1>
+    <p class="producer" id="producer" hidden></p>
+    <div class="topbar-right">
+      <time class="clock" id="clock" aria-label="상태 자료 기준 시각">--:--:--</time>
+      <p class="fresh" id="fresh" data-state="stale"><span class="fresh-dot" aria-hidden="true"></span><span class="fresh-text">확인 중 · 상태 자료를 기다리는 중</span></p>
+    </div>
+  </header>
+
+  <main class="office">
+    <section class="shaft" id="shaft" aria-label="사무실 층 보기">
+      <div class="viewport" id="viewport">
+        <div class="building" id="building">
+          <div class="stack" id="stack"></div>
+        </div>
+        <div class="veil" id="veil" aria-hidden="true">
+          <div class="veil-card">
+            <p class="veil-title">확인 중</p>
+            <p class="veil-text">상태 자료를 기다리고 있습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="층 이동과 세부 정보">
+      <div class="lift">
+        <div class="led" id="led" aria-hidden="true"><span class="led-name" id="ledName">로비</span></div>
+        <nav class="lift-buttons" id="floorButtons" aria-label="층 이동"></nav>
+        <p class="lift-keys">↑↓ 키로 한 층씩, 숫자 키로 바로 이동</p>
+      </div>
+
+      <section class="card questions" aria-labelledby="qTitle">
+        <h2 id="qTitle">대표실 앞 질문 <span class="count" id="questionCount"></span></h2>
+        <ol class="q-list" id="questionList"><li class="empty">기다리는 질문이 없습니다.</li></ol>
+      </section>
+
+      <section class="card who" aria-label="선택한 사람">
+        <div id="who"><p class="who-empty">사람을 누르면 맡은 일과 상태를 여기에서 보여 줍니다.</p></div>
+      </section>
+    </aside>
+  </main>
+  <p class="sr-only" id="liveNote" role="status" aria-live="polite"></p>
+</div>
+<div id="spriteDefs" class="sprite-defs" aria-hidden="true"></div>
+</body>
+</html>

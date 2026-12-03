@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>AI 사무실 층별 투어</title>
+<script src="vendor/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'Pretendard'; src: url('assets/fonts/PretendardVariable.woff2') format('woff2'); font-weight: 45 920; font-display: block; }
+  @font-face { font-family: 'Galmuri11'; src: url('assets/fonts/Galmuri11.woff2') format('woff2'); font-display: block; }
+
+  :root {
+    --navy: #070c1a;
+    --panel: rgba(9, 14, 30, 0.88);
+    --ink: #eef2fb;
+    --soft: #cdd6ea;
+    --muted: #8f9bb8;
+    --amber: #ffb547;
+    --amber-dim: #6a4a1c;
+    --line: rgba(255, 255, 255, 0.10);
+  }
+  html, body { margin: 0; background: var(--navy); }
+  #root {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: var(--navy); color: var(--ink);
+    font-family: 'Pretendard', sans-serif; word-break: keep-all;
+  }
+
+  /* 가상 카메라: 원본 녹화(3200×1800) 좌표 그대로 두고 통째로 옮기고 키운다 */
+  #cam { position: absolute; left: 0; top: 0; width: 3200px; height: 1800px; }
+  #tour { position: absolute; left: 0; top: 0; width: 3200px; height: 1800px; }
+  #cursor { position: absolute; left: 0; top: 0; width: 46px; height: 64px; display: block; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); opacity: 0; }
+  .ripple {
+    position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px;
+    border-radius: 50%; border: 7px solid var(--amber); box-sizing: border-box; opacity: 0;
+  }
+
+  #scrim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(5, 9, 20, 0.62), rgba(5, 9, 20, 0.86)); opacity: 1; }
+  #capfade { position: absolute; inset: 0; background: linear-gradient(to top right, rgba(5, 9, 20, 0.72) 0%, rgba(5, 9, 20, 0) 42%); opacity: 0; }
+
+  /* 층 표시 카드(왼쪽 아래) */
+  .layer { position: absolute; inset: 0; }
+  .cap {
+    position: absolute; left: 64px; bottom: 64px;
+    display: flex; align-items: center; gap: 30px;
+    padding: 26px 40px 26px 32px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+  }
+  .cap-no-box { width: 150px; height: 96px; overflow: hidden; position: relative; }
+  .cap-no {
+    position: absolute; left: 0; top: 0; width: 150px; height: 96px;
+    font-family: 'Galmuri11', monospace; font-size: 88px; line-height: 96px; text-align: center;
+    color: var(--amber); text-shadow: 0 0 20px rgba(255, 181, 71, 0.55);
+  }
+  .cap-name { font-weight: 800; font-size: 46px; line-height: 1.15; }
+  .cap-text { font-weight: 600; font-size: 31px; line-height: 1.3; color: var(--soft); margin-top: 6px; }
+  .cap-floors { display: flex; gap: 8px; margin-top: 16px; }
+  .cap-floors i { display: block; width: 36px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
+  .cap-floors i.on { background: var(--amber-dim); }
+  .cap-floors i.now { background: var(--amber); box-shadow: 0 0 10px rgba(255, 181, 71, 0.7); }
+
+  /* 인트로·아웃트로 가운데 글자 */
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .eyebrow, .title, .sub, .foot { opacity: 0; }
+  .eyebrow {
+    font-family: 'Galmuri11', monospace; font-size: 30px; color: var(--amber);
+    letter-spacing: 0.04em; text-shadow: 0 0 14px rgba(255, 181, 71, 0.5);
+  }
+  .title { margin: 18px 0 0; font-weight: 900; font-size: 128px; line-height: 1.05; letter-spacing: -0.02em; }
+  .sub { margin: 22px 0 0; font-weight: 600; font-size: 40px; color: var(--soft); }
+  .foot { margin: 34px 0 0; font-weight: 500; font-size: 24px; color: #b6bfd4; }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="officeui-tour" data-start="0" data-duration="30" data-fps="30" data-width="1920" data-height="1080">
+
+    <div id="cam">
+      <video id="tour" src="assets/tour.mp4" muted playsinline data-start="0" data-duration="30" data-track-index="0"></video>
+      <div class="ripple" id="rp-2" style="left:2790px; top:670px"></div>
+      <div class="ripple" id="rp-3" style="left:2790px; top:562px"></div>
+      <div class="ripple" id="rp-4" style="left:2790px; top:454px"></div>
+      <div class="ripple" id="rp-5" style="left:2790px; top:346px"></div>
+      <svg id="cursor" viewBox="0 0 23 32" aria-hidden="true">
+        <path d="M1.5 1.5 L1.5 25.5 L7.6 19.9 L11.6 29.6 L15.9 27.8 L11.9 18.3 L20.2 18.3 Z" fill="#ffffff" stroke="#11182b" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div id="capfade"></div>
+    <div id="scrim"></div>
+
+    <div id="intro" class="layer">
+      <div class="center">
+        <div class="eyebrow" id="intro-eyebrow">1F → 5F · 엘리베이터 투어</div>
+        <h1 class="title" id="intro-title">AI 사무실</h1>
+        <p class="sub" id="intro-sub">실행 중인 AI 세션이 직원이 되는 건물</p>
+      </div>
+    </div>
+
+    <div id="cap-1" class="layer">
+      <div class="cap"><div class="cap-no-box"><div class="cap-no">1F</div></div>
+        <div><div class="cap-name">로비</div><div class="cap-text">새 세션은 엘리베이터로 출근합니다</div>
+          <div class="cap-floors"><i class="now"></i><i></i><i></i><i></i><i></i></div></div></div>
+    </div>
+    <div id="cap-2" class="layer">
+      <div class="cap"><div class="cap-no-box"><div class="cap-no">2F</div></div>
+        <div><div class="cap-name">결제 개편</div><div class="cap-text">일을 마친 하위 작업자는 퇴근합니다</div>
+          <div class="cap-floors"><i class="on"></i><i class="now"></i><i></i><i></i><i></i></div></div></div>
+    </div>
+    <div id="cap-3" class="layer">
+      <div class="cap"><div class="cap-no-box"><div class="cap-no">3F</div></div>
+        <div><div class="cap-name">문서 정리</div><div class="cap-text">물어볼 게 생기면 대표실로 갑니다</div>
+          <div class="cap-floors"><i class="on"></i><i class="on"></i><i class="now"></i><i></i><i></i></div></div></div>
+    </div>
+    <div id="cap-4" class="layer">
+      <div class="cap"><div class="cap-no-box"><div class="cap-no">4F</div></div>
+        <div><div class="cap-name">데이터 이관</div><div class="cap-text">막히면 땀을 흘리고, 답을 받으면 자리로</div>
+          <div class="cap-floors"><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i></i></div></div></div>
+    </div>
+    <div id="cap-5" class="layer">
+      <div class="cap"><div class="cap-no-box"><div class="cap-no">5F</div></div>
+        <div><div class="cap-name">대표실</div><div class="cap-text">질문은 대표실 앞에 줄을 섭니다</div>
+          <div class="cap-floors"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i></div></div></div>
+    </div>
+
+    <div id="outro" class="layer">
+      <div class="center">
+        <div class="eyebrow" id="outro-eyebrow">하루가 끝나면 불이 꺼집니다</div>
+        <h1 class="title" id="outro-title">AI 사무실</h1>
+        <p class="sub" id="outro-sub">세션 하나가 직원 한 명, 일 묶음 하나가 층 하나</p>
+        <p class="foot" id="outro-foot">실제 화면을 시연 자료로 녹화했습니다</p>
+      </div>
+    </div>
+
+    <!-- 음악: Holizna "Old Age"(CC0). 원곡 11.34초 드럼 진입이 첫 클릭(5.6초)에 오도록 5.74초부터 -->
+    <audio id="bgm" src="assets/bgm/holizna-old-age.mp3" data-start="0" data-duration="30" data-media-start="5.74" data-track-index="10"
+      data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0},{"t":0.8,"v":0.62},{"t":27.6,"v":0.62},{"t":30,"v":0}]}]}'></audio>
+
+    <!-- 효과음(Pixabay Content License): 버튼 딸깍 · 엘리베이터 출발 휙 · 도착 띵. 시각은 take.json 클릭 프레임 기준 -->
+    <audio id="sfx-click-2" src="assets/sfx/click.mp3" data-start="5.6" data-duration="0.37" data-volume="0.5" data-track-index="11"></audio>
+    <audio id="sfx-click-3" src="assets/sfx/click.mp3" data-start="11.167" data-duration="0.37" data-volume="0.5" data-track-index="11"></audio>
+    <audio id="sfx-click-4" src="assets/sfx/click.mp3" data-start="16.733" data-duration="0.37" data-volume="0.5" data-track-index="11"></audio>
+    <audio id="sfx-click-5" src="assets/sfx/click.mp3" data-start="22.3" data-duration="0.37" data-volume="0.5" data-track-index="11"></audio>
+    <audio id="sfx-whoosh-2" src="assets/sfx/whoosh-short.mp3" data-start="5.68" data-duration="0.57" data-volume="0.22" data-track-index="12"></audio>
+    <audio id="sfx-whoosh-3" src="assets/sfx/whoosh-short.mp3" data-start="11.247" data-duration="0.57" data-volume="0.22" data-track-index="12"></audio>
+    <audio id="sfx-whoosh-4" src="assets/sfx/whoosh-short.mp3" data-start="16.813" data-duration="0.57" data-volume="0.22" data-track-index="12"></audio>
+    <audio id="sfx-whoosh-5" src="assets/sfx/whoosh-short.mp3" data-start="22.38" data-duration="0.57" data-volume="0.22" data-track-index="12"></audio>
+    <audio id="sfx-ding-2" src="assets/sfx/chime.mp3" data-start="6.43" data-duration="1.6" data-volume="0.32" data-track-index="13"
+      data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":1.1,"v":1},{"t":1.6,"v":0}]}]}'></audio>
+    <audio id="sfx-ding-3" src="assets/sfx/chime.mp3" data-start="12.0" data-duration="1.6" data-volume="0.32" data-track-index="13"
+      data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":1.1,"v":1},{"t":1.6,"v":0}]}]}'></audio>
+    <audio id="sfx-ding-4" src="assets/sfx/chime.mp3" data-start="17.56" data-duration="1.6" data-volume="0.32" data-track-index="13"
+      data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":1.1,"v":1},{"t":1.6,"v":0}]}]}'></audio>
+    <audio id="sfx-ding-5" src="assets/sfx/chime.mp3" data-start="23.13" data-duration="1.6" data-volume="0.32" data-track-index="13"
+      data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":1.1,"v":1},{"t":1.6,"v":0}]}]}'></audio>
+  </div>
+
+  <script>
+    // 원본 녹화와 화면 크기
+    const SRC_W = 3200, SRC_H = 1800, OUT_W = 1920, OUT_H = 1080, FIT = OUT_W / SRC_W;
+
+    // 원본 좌표의 중심(cx, cy)을 배율 z로 화면 가운데에 둔다. 녹화 바깥이 드러나지 않게 가장자리에서 멈춘다.
+    // 두 키프레임이 모두 이 조건을 지키면 그 사이의 선형 보간도 지킨다(조건이 x·y·scale에 대해 선형).
+    function cam(cx, cy, z) {
+      const s = FIT * z, vw = OUT_W / s, vh = OUT_H / s;
+      const x0 = Math.min(Math.max(cx - vw / 2, 0), SRC_W - vw);
+      const y0 = Math.min(Math.max(cy - vh / 2, 0), SRC_H - vh);
+      return { x: -x0 * s, y: -y0 * s, scale: s };
+    }
+
+    // [시각, cx, cy, 배율, 이 키프레임까지의 감속] — 클릭 5.600 / 11.167 / 16.733 / 22.300, 도착은 각 0.83초 뒤
+    const SHOTS = [
+      [0, 1600, 900, 1.0],
+      [2.3, 1600, 900, 1.03, 'none'],          // 인트로 제목 아래 천천히
+      [3.2, 930, 880, 1.75, 'power2.inOut'],   // 1F 엘리베이터에서 출근
+      [4.75, 990, 870, 1.72, 'sine.inOut'],
+      [5.3, 1600, 900, 1.0, 'power2.inOut'],   // 전체로 빼고 2층 버튼
+      [6.6, 1600, 900, 1.0, 'none'],
+      [7.5, 1150, 860, 1.6, 'power2.inOut'],   // 2F 퇴근하는 코드 검색
+      [10.45, 1080, 900, 1.6, 'sine.inOut'],
+      [11.0, 1600, 900, 1.0, 'power2.inOut'],
+      [12.15, 1600, 900, 1.0, 'none'],
+      [12.95, 1200, 770, 1.55, 'power2.inOut'], // 3F README 질문하러 감 · 졸음 · 결과 보고
+      [15.95, 1150, 830, 1.55, 'sine.inOut'],
+      [16.55, 1600, 900, 1.0, 'power2.inOut'],
+      [17.7, 1600, 900, 1.0, 'none'],
+      [18.5, 1000, 840, 1.6, 'power2.inOut'],   // 4F 막힘 + 엘리베이터에서 복귀
+      [21.55, 1060, 860, 1.6, 'sine.inOut'],
+      [22.12, 1600, 900, 1.0, 'power2.inOut'],
+      [23.2, 1600, 900, 1.0, 'none'],
+      [24.0, 1380, 930, 1.45, 'power2.inOut'], // 5F 엘리베이터에서 줄까지
+      [25.1, 1570, 1040, 1.75, 'power2.inOut'], // 맨 앞이 대표실 문으로
+      [26.45, 1565, 1035, 1.78, 'none'],
+      [27.45, 1600, 900, 1.0, 'power2.inOut'],  // 소등은 전체로
+      [30, 1600, 900, 1.04, 'none'],
+    ];
+
+    const tl = gsap.timeline({ paused: true });
+
+    gsap.set('#cam', { transformOrigin: '0px 0px', ...cam(SHOTS[0][1], SHOTS[0][2], SHOTS[0][3]) });
+    for (let i = 1; i < SHOTS.length; i++) {
+      const [t, cx, cy, z, ease] = SHOTS[i];
+      const t0 = SHOTS[i - 1][0];
+      tl.to('#cam', { ...cam(cx, cy, z), duration: t - t0, ease }, t0);
+    }
+
+    // 커서: 2층 버튼으로 가서 누르고, 그 뒤로는 한 칸씩 위 버튼으로 올라간다
+    const CLICKS = [[5.6, 670, '#rp-2'], [11.167, 562, '#rp-3'], [16.733, 454, '#rp-4'], [22.3, 346, '#rp-5']];
+    gsap.set('#cursor', { x: 2470, y: 960, transformOrigin: '0px 0px' });
+    tl.to('#cursor', { opacity: 1, duration: 0.2 }, 4.85);
+    CLICKS.forEach(([t, y, rp], i) => {
+      tl.to('#cursor', { x: 2790, y, duration: i ? 0.42 : 0.6, ease: 'power2.out' }, t - (i ? 0.55 : 0.75));
+      tl.to('#cursor', { scale: 0.84, duration: 0.07, ease: 'power1.in' }, t - 0.07);
+      tl.to('#cursor', { scale: 1, duration: 0.14, ease: 'power1.out' }, t);
+      tl.fromTo(rp, { scale: 0.25, opacity: 0.95 }, { scale: 1, opacity: 0, duration: 0.6, ease: 'power2.out' }, t);
+    });
+    tl.to('#cursor', { opacity: 0, duration: 0.3 }, 22.9);
+
+    // 인트로
+    tl.fromTo('#intro-eyebrow', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.15);
+    tl.fromTo('#intro-title', { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.3);
+    tl.fromTo('#intro-sub', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 0.55);
+    tl.to(['#intro-eyebrow', '#intro-title', '#intro-sub'], { opacity: 0, y: -18, duration: 0.35, ease: 'power2.in', stagger: 0.04 }, 2.2);
+    tl.to('#scrim', { opacity: 0, duration: 0.5, ease: 'power1.inOut' }, 2.25);
+
+    // 층 표시 카드: 숫자는 아래에서 위로 올라오고, 카드는 왼쪽에서 들어온다
+    const CAPS = [['#cap-1', 2.85, 5.05], ['#cap-2', 6.65, 10.6], ['#cap-3', 12.2, 16.15], ['#cap-4', 17.75, 21.75], ['#cap-5', 23.3, 26.45]];
+    CAPS.forEach(([id, tin, tout]) => {
+      tl.fromTo(`${id} .cap`, { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' }, tin);
+      tl.fromTo(`${id} .cap-no`, { y: 70 }, { y: 0, duration: 0.55, ease: 'back.out(1.6)' }, tin + 0.05);
+      tl.fromTo(`${id} .cap-name, ${id} .cap-text, ${id} .cap-floors`, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.07 }, tin + 0.12);
+      tl.to(`${id} .cap`, { opacity: 0, x: -20, duration: 0.32, ease: 'power2.in' }, tout);
+      tl.fromTo('#capfade', { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.out', immediateRender: false }, tin - 0.05);
+      tl.to('#capfade', { opacity: 0, duration: 0.35, ease: 'power1.in' }, tout);
+    });
+
+    // 아웃트로: 소등 위에 정리
+    tl.to('#scrim', { opacity: 0.62, duration: 0.7, ease: 'power1.inOut' }, 27.3);
+    tl.fromTo('#outro-eyebrow', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 27.35);
+    tl.fromTo('#outro-title', { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 27.55);
+    tl.fromTo('#outro-sub', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 27.8);
+    tl.fromTo('#outro-foot', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 28.15);
+
+    window.__timelines['officeui-tour'] = tl;
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "officeui-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 사무실 층별 투어 30초 영상(HyperFrames). 앱(../package.json)과 분리된 영상 전용 의존성",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "capture": "node capture/record.cjs capture/take-06 && node capture/build.cjs capture/take-06 assets/tour.mp4",
+    "video:lint": "node scripts/hf.cjs lint . --json",
+    "video:check": "node scripts/hf.cjs check .",
+    "video:preview": "node scripts/hf.cjs preview .",
+    "video:snapshot": "node scripts/hf.cjs snapshot .",
+    "video:render": "node scripts/hf.cjs render . --video-frame-format png -o out/officeui-tour.mp4"
+  },
+  "devDependencies": {
+    "hyperframes": "0.8.168"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "officeui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "실행 중인 AI 세션을 층별 등각 사무실의 직원으로 보여 주는 화면",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node server.mjs --demo",
+    "demo:stall": "node server.mjs --demo --stall",
+    "art": "node tools/build-art.mjs",
+    "test": "node --test"
+  }
+}

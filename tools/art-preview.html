@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림 맞춤 확인</title>
+<style>
+  body { margin: 0; background: #0b1120; color: #eef0f3; font: 13px/1.4 system-ui, sans-serif; }
+  .wrap { display: flex; gap: 24px; padding: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .stage { position: relative; width: 1000px; height: 640px; background: radial-gradient(ellipse at 50% 55%, #18233d, #0b1222 70%); }
+  .stage > img { position: absolute; inset: 0; }
+  .p { position: absolute; left: 0; top: 0; width: 48px; height: 54px; margin: -50px 0 0 -24px; overflow: hidden; }
+  .p svg { display: block; width: 48px; height: 54px; }
+  svg.ov { position: absolute; inset: 0; pointer-events: none; }
+  .sheet { background: #24304a; padding: 8px; }
+  .sheet svg { width: 384px; height: 324px; display: block; }
+  .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  label { display: block; margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage"><img src="../assets/office.svg" alt="사무실 그림" width="1000" height="640"><svg class="ov" id="ov" viewBox="0 0 1000 640"></svg></div>
+  <div>
+    <div class="sheet"><svg viewBox="0 0 192 162" id="sheetView" style="--body:#ef5a4f;--acc-sprout:inline"><use href="#staff"/></svg></div>
+    <label><input type="checkbox" id="showPaths" checked> 동선</label>
+    <label><input type="checkbox" id="showZones"> 소등 구역</label>
+  </div>
+</div>
+<div class="defs" id="defs"></div>
+<script type="module">
+  const [layout, staff] = await Promise.all([
+    fetch('../assets/layout.json').then(r => r.json()),
+    fetch('../assets/staff.svg').then(r => r.text()),
+  ]);
+  document.getElementById('defs').innerHTML = staff;
+  document.querySelector('#defs svg > use')?.remove();
+  const stage = document.getElementById('stage');
+  const ov = document.getElementById('ov');
+  const BODY = ['#ef5a4f', '#2fb6a6', '#5cc66d', '#f3c847', '#8f63f2', '#2d303b', '#eef0f5', '#f58fb4', '#4f8ff7', '#f49a3d', '#7fd8c1', '#b39ddb'];
+  const ACC = ['sprout', 'curl', 'spikes', 'bow', 'glasses', 'phones'];
+  // 칸 (열, 행): 타자·커피·졸음·만세·서기·쪼그림
+  const FR = [[0, 0], [1, 2], [2, 2], [0, 2], [0, 0], [3, 0]];
+  const put = (x, y, col, row, i) => {
+    const el = document.createElement('div');
+    el.className = 'p';
+    el.style.transform = `translate(${x}px, ${y}px)`;
+    el.style.zIndex = Math.round(y);
+    const s = `--body:${BODY[i % BODY.length]};--tuft:#2b2f3a;--acc-${ACC[i % ACC.length]}:inline;${BODY[i % BODY.length] === '#2d303b' ? '--ink:#f2f4f8;' : ''}`;
+    el.innerHTML = `<svg viewBox="${col * 48} ${row * 54} 48 54" style="${s}"><use href="#staff"/></svg>`;
+    stage.appendChild(el);
+  };
+  layout.desks.forEach((d, i) => put(d.x, d.y, ...FR[i % FR.length], i));
+  layout.queue.slots.forEach((s, i) => put(s[0], s[1], i < 5 ? 0 : 3, i < 5 ? 1 : 2, i + 3));
+  put(...layout.elevator.exit, 1, 1, 7);
+
+  const line = (list, color) => `<polyline points="${list.map(p => p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const draw = () => {
+    let html = '';
+    if (document.getElementById('showPaths').checked) {
+      const e = layout.elevator;
+      layout.desks.forEach(d => { html += line([e.exit, ...d.path, [d.x, d.y]], '#6fe3ff'); });
+      layout.queue.entry.forEach(p => { html += line([e.exit, ...p], '#ffd84a'); });
+      layout.queue.exit.forEach((p, k) => { html += line([layout.queue.slots[k], ...p], '#ff5c93'); });
+    }
+    if (document.getElementById('showZones').checked) {
+      layout.zones.forEach((z, i) => z.polys.forEach(poly => {
+        html += `<polygon points="${poly.map(p => p.join(',')).join(' ')}" fill="hsla(${i * 70},80%,60%,0.18)" stroke="hsl(${i * 70},80%,60%)"/>`;
+      }));
+      html += `<polygon points="${layout.officeClip.map(p => p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-dasharray="2 4"/>`;
+    }
+    ov.innerHTML = html;
+  };
+  document.querySelectorAll('input').forEach(i => i.addEventListener('change', draw));
+  draw();
+</script>
+</body>
+</html>
